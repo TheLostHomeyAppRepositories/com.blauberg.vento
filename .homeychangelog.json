@@ -97,5 +97,8 @@
   },
   "1.6.2": {
     "en": "Flow cards for mode, speed and timer now update the fan the card was set for, so the device tile shows the new state straight away. Fixes the fan speed shown after the manual speed card."
+  },
+  "1.6.3": {
+    "en": "Shorter App Store description, and credits for contributors in the app information."
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "com.blauberg.vento",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "compatibility": ">=12.2.0",
   "sdk": 3,
   "brandColor": "#105DAD",
@@ -25,6 +25,16 @@
   "author": {
     "name": "Vincent Boer",
     "email": "vincent@vdboer.nl"
+  },
+  "contributors": {
+    "developers": [
+      {
+        "name": "Michael Krog (blaubergventojs library)"
+      },
+      {
+        "name": "Hein Gustavsen (Vento Expert V.1 driver)"
+      }
+    ]
   },
   "homeyCommunityTopicId": 111339,
   "source": "https://github.com/kaohlive/com.blauberg.vento"
