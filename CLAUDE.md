@@ -93,7 +93,7 @@ This ensures users cannot accidentally pair a device with the wrong driver, prev
 
 All communication flows: Device → Driver → `B133Client` → MODBUS packet
 - READ operations fetch multiple parameters in single packet (see `getDeviceState()`), retried via `sendWithRetry`
-- WRITE operations send single parameter updates via `setDeviceValue()` as WRITEREAD (0x03), so the device confirms; a missing confirmation throws. Write-only (W) parameters such as the filter reset pass `{ confirm: false }` and use WRITE. Writes to one device are queued in order
+- WRITE operations send single parameter updates via `setDeviceValue()` → `B133Client.writeConfirmed()`: WRITEREAD (0x03), retried up to 3 times when the confirmation is lost (safe because every b133 setter writes an absolute value, never a toggle or INC/DEC), then the parameter is read back. Only a device that does not answer, or reports another value, throws (that stops a flow, so never throw for a merely lost confirmation). Write-only (W) parameters such as the filter reset pass `{ confirm: false }` and use WRITE. Writes to one device are queued in order
 - `B133Client` never throws from a socket callback: invalid IP, device id or password and socket errors reject the promise. Never call the library's `BlaubergVentoClient` (its socket has no error handler)
 - Device password required for all communications (set during pairing)
 

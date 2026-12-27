@@ -147,3 +147,88 @@ test('a reply with another device id is accepted but logged once', async () => {
     await device.close();
   }
 });
+
+// writeConfirmed: retries, read-back and failure only when the change did not happen.
+const confirmed = (c, value = 3) => c.writeConfirmed({
+  deviceId: ID, password: '1111', ip: IP, param: Parameter.SPEED, value,
+});
+// A fake fan that drops the first `drop` WRITEREAD confirmations but applies
+// every write, and answers reads with its current speed.
+const lossyFan = ({ drop = Infinity, readValue } = {}) => {
+  let speed = 1;
+  let dropped = 0;
+  return (request) => {
+    if (request.func === FunctionType.WRITEREAD) {
+      [, speed] = request.data;
+      if (dropped < drop) {
+        dropped += 1;
+        return null;
+      }
+      return [0x02, speed];
+    }
+    if (request.func === FunctionType.READ) return [0x02, readValue === undefined ? speed : readValue];
+    return null;
+  };
+};
+
+test('writeConfirmed retries a write whose confirmation was lost', async () => {
+  const device = await startFakeDevice(lossyFan({ drop: 1 }));
+  try {
+    const logs = [];
+    await confirmed(client(device.port, { log: (m) => logs.push(m) }));
+    assert.deepEqual(device.requests.map((r) => r.func), [FunctionType.WRITEREAD, FunctionType.WRITEREAD]);
+    assert.ok(logs.some((m) => /confirmed on attempt 2\/3/.test(m)));
+  } finally {
+    await device.close();
+  }
+});
+
+test('writeConfirmed reads back and succeeds when the device applied the value', async () => {
+  const device = await startFakeDevice(lossyFan());
+  try {
+    const logs = [];
+    await confirmed(client(device.port, { log: (m) => logs.push(m) }));
+    assert.deepEqual(device.requests.map((r) => r.func),
+      [FunctionType.WRITEREAD, FunctionType.WRITEREAD, FunctionType.WRITEREAD, FunctionType.READ]);
+    assert.ok(logs.some((m) => /was lost, but the device reports the new value 3/.test(m)));
+  } finally {
+    await device.close();
+  }
+});
+
+test('writeConfirmed fails when the device reports another value', async () => {
+  const device = await startFakeDevice(lossyFan({ readValue: 1 }));
+  try {
+    await assert.rejects(confirmed(client(device.port)), /did not apply the change of parameter 0x02 \(reports 1, expected 3\)/);
+  } finally {
+    await device.close();
+  }
+});
+
+test('writeConfirmed fails when the device does not answer at all', async () => {
+  const device = await startFakeDevice(() => null);
+  try {
+    await assert.rejects(confirmed(client(device.port)), /did not respond to the change of parameter 0x02/);
+    // 3 write attempts, then 2 read-back attempts.
+    assert.equal(device.requests.length, 5);
+  } finally {
+    await device.close();
+  }
+});
+
+test('another write waits until retries and read-back are finished', async () => {
+  const device = await startFakeDevice(lossyFan({ drop: 2 }));
+  try {
+    const c = client(device.port);
+    await Promise.all([
+      confirmed(c, 3),
+      c.write(writePacket(FunctionType.WRITE, Parameter.ON_OFF, 1), IP),
+    ]);
+    // A plain WRITE resolves once sent; give the fake device time to receive it.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const funcs = device.requests.map((r) => `${r.func}:${r.data[0]}`);
+    assert.deepEqual(funcs, ['3:2', '3:2', '3:2', '2:1']);
+  } finally {
+    await device.close();
+  }
+});

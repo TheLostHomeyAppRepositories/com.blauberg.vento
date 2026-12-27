@@ -50,10 +50,10 @@ for (const [name, { reset }] of Object.entries(DRIVERS)) {
     },
   ));
 
-  test(`${name}: an unconfirmed write throws`, () => withDriver(
+  test(`${name}: a write to a silent device throws`, () => withDriver(
     () => null,
     async (driver) => {
-      await assert.rejects(driver.setOnoffStatus(device('127.0.0.1'), '1111', 1), /did not confirm/);
+      await assert.rejects(driver.setOnoffStatus(device('127.0.0.1'), '1111', 1), /did not respond/);
     },
   ));
 

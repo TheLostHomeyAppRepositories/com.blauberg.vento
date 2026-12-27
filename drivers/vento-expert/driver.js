@@ -6,7 +6,7 @@ const {
 } = require('blaubergventojs');
 const { discoverDevices, scanByIP } = require('../../lib/device-discovery');
 const { sendWithRetry } = require('../../lib/modbus-retry');
-const { B133Client, checkWriteResponse } = require('../../lib/b133-transport');
+const { B133Client } = require('../../lib/b133-transport');
 const { probeUnavailableDevice } = require('../../lib/unavailable-probe');
 
 class VentoDriver extends Driver {
@@ -37,15 +37,21 @@ class VentoDriver extends Driver {
     }, 10000);
   }
 
-  // Writes use WRITEREAD so the device confirms the change. Write-only (W)
-  // parameters, such as the reset commands, pass confirm: false. A missing
-  // confirmation throws, so the user sees that a command did not arrive.
+  // Writes are confirmed by the device (WRITEREAD, retried, read back if the
+  // confirmation stays lost); only a device that does not answer or did not
+  // apply the value throws. Write-only (W) parameters, such as the reset
+  // commands, pass confirm: false and are sent once as a plain WRITE.
   async setDeviceValue(device, devicepass, param, value, { confirm = true } = {}) {
-    const packet = new Packet(device.id, devicepass, confirm ? FunctionType.WRITEREAD : FunctionType.WRITE, [
+    if (confirm) {
+      await this.modbusClient.writeConfirmed({
+        deviceId: device.id, password: devicepass, ip: device.ip, param, value,
+      });
+      return;
+    }
+    const packet = new Packet(device.id, devicepass, FunctionType.WRITE, [
       DataEntry.of(param, value),
     ]);
-    const result = await this.modbusClient.write(packet, device.ip);
-    if (confirm) checkWriteResponse(result, param, value, (m) => this.log(m));
+    await this.modbusClient.write(packet, device.ip);
   }
 
   async setOnoffStatus(device, devicepass, value) {

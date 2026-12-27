@@ -91,5 +91,8 @@
   },
   "1.6.0": {
     "en": "Added support for Vento Expert V.1 and compatible units such as the Flexit Roomie One WiFi. Thanks to Hein Gustavsen for the contribution."
+  },
+  "1.6.1": {
+    "en": "Flows no longer stop when a fan carried out a command but its confirmation got lost on the network. The app now retries and checks the fan's setting before reporting an error."
   }
 }
