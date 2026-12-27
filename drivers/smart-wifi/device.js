@@ -358,8 +358,8 @@ class SmartWiFiDevice extends Device {
     // Register action card
     this._flowBoostAction = await this.homey.flow.getActionCard('smartwifi_set_boost');
     this._flowBoostAction.registerRunListener(async (args, state) => {
-      this.log(`Setting boost mode to: ${args.boost}`);
-      await this.setCapabilityValue('alarm_boost', args.boost);
+      args.device.log(`Setting boost mode to: ${args.boost}`);
+      await args.device.setCapabilityValue('alarm_boost', args.boost);
       await this.driver.setBoostMode(args.device.deviceObject, args.device.devicepwd, args.boost ? 1 : 0);
     });
   }
@@ -385,7 +385,7 @@ class SmartWiFiDevice extends Device {
     this.log('Setting up silent mode flow card');
     this._flowSilentAction = await this.homey.flow.getActionCard('smartwifi_set_silent_mode');
     this._flowSilentAction.registerRunListener(async (args, state) => {
-      this.log(`Setting silent mode to: ${args.silent}`);
+      args.device.log(`Setting silent mode to: ${args.silent}`);
       await this.driver.setSilentMode(args.device.deviceObject, args.device.devicepwd, args.silent ? 1 : 0);
     });
   }

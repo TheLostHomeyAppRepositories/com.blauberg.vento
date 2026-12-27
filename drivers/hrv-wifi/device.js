@@ -321,8 +321,8 @@ class HrvWifiDevice extends Device {
     this.log('Setting up HRV speed mode flow card');
     this._flowSpeedMode = await this.homey.flow.getActionCard('hrv_speed_mode');
     this._flowSpeedMode.registerRunListener(async (args, state) => {
-      this.log(`Setting speed mode to: ${args.speedMode}`);
-      await this.setCapabilityValue('breezy_speed_mode', args.speedMode);
+      args.device.log(`Setting speed mode to: ${args.speedMode}`);
+      await args.device.setCapabilityValue('breezy_speed_mode', args.speedMode);
       await this.driver.setSpeedMode(args.device.deviceObject, args.device.devicepwd, args.speedMode);
     });
   }
@@ -331,8 +331,8 @@ class HrvWifiDevice extends Device {
     this.log('Setting up HRV operation mode flow card');
     this._flowOperationMode = await this.homey.flow.getActionCard('hrv_operation_mode');
     this._flowOperationMode.registerRunListener(async (args, state) => {
-      this.log(`Setting operation mode to: ${args.operationMode}`);
-      await this.setCapabilityValue('breezy_operation_mode', args.operationMode);
+      args.device.log(`Setting operation mode to: ${args.operationMode}`);
+      await args.device.setCapabilityValue('breezy_operation_mode', args.operationMode);
       await this.driver.setOperationMode(args.device.deviceObject, args.device.devicepwd, args.operationMode);
     });
   }
@@ -341,8 +341,8 @@ class HrvWifiDevice extends Device {
     this.log('Setting up HRV timer mode flow card');
     this._flowTimerMode = await this.homey.flow.getActionCard('hrv_timer_mode');
     this._flowTimerMode.registerRunListener(async (args, state) => {
-      this.log(`Setting timer mode to: ${args.timerMode}`);
-      await this.setCapabilityValue('breezy_timer_mode', args.timerMode);
+      args.device.log(`Setting timer mode to: ${args.timerMode}`);
+      await args.device.setCapabilityValue('breezy_timer_mode', args.timerMode);
       await this.driver.setTimerMode(args.device.deviceObject, args.device.devicepwd, args.timerMode);
     });
   }
@@ -351,9 +351,9 @@ class HrvWifiDevice extends Device {
     this.log('Setting up HRV manual speed flow card');
     this._flowManualSpeed = await this.homey.flow.getActionCard('hrv_manual_speed');
     this._flowManualSpeed.registerRunListener(async (args, state) => {
-      this.log(`Setting manual speed to: ${args.speed}%`);
-      await this.setCapabilityValue('manualSpeed', args.speed);
-      await this.setCapabilityValue('fan_speed', args.speed / 100);
+      args.device.log(`Setting manual speed to: ${args.speed}%`);
+      await args.device.setCapabilityValue('manualSpeed', args.speed);
+      await args.device.setCapabilityValue('fan_speed', args.speed / 100);
       await this.driver.setManualSpeed(args.device.deviceObject, args.device.devicepwd, args.speed);
     });
   }

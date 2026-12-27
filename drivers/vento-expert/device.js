@@ -321,8 +321,8 @@ class VentoDevice extends Device {
     this._flowOperationMode = await this.homey.flow.getActionCard('operation_mode');
     this._flowOperationMode
       .registerRunListener(async (args, state) => {
-        this.log(`attempt to change operation mode: ${args.operationMode}`);
-        await this.setCapabilityValue('operationMode', args.operationMode);
+        args.device.log(`attempt to change operation mode: ${args.operationMode}`);
+        await args.device.setCapabilityValue('operationMode', args.operationMode);
         await this.driver.setOperationMode(args.device.deviceObject, args.device.devicepwd, args.operationMode);
       });
   }
@@ -333,8 +333,8 @@ class VentoDevice extends Device {
     this._flowSpeedMode = await this.homey.flow.getActionCard('speed_mode');
     this._flowSpeedMode
       .registerRunListener(async (args, state) => {
-        this.log(`attempt to change speed mode: ${args.speedMode}`);
-        await this.setCapabilityValue('speedMode', args.speedMode);
+        args.device.log(`attempt to change speed mode: ${args.speedMode}`);
+        await args.device.setCapabilityValue('speedMode', args.speedMode);
         await this.driver.setSpeedMode(args.device.deviceObject, args.device.devicepwd, args.speedMode);
       });
   }
@@ -345,24 +345,10 @@ class VentoDevice extends Device {
     this._flowManualSpeed = await this.homey.flow.getActionCard('manualSpeed_set');
     this._flowManualSpeed
       .registerRunListener(async (args, state) => {
-        this.log(`attempt to change manual speed: ${args.speed}`);
-        await this.setCapabilityValue('manualSpeed', args.speed);
-        await this.setCapabilityValue('fan_speed', ((args.speed / 100) - 1));
+        args.device.log(`attempt to change manual speed: ${args.speed}`);
+        await args.device.setCapabilityValue('manualSpeed', args.speed);
+        await args.device.setCapabilityValue('fan_speed', (args.speed / 100));
         await this.driver.setManualSpeed(args.device.deviceObject, args.device.devicepwd, (255 * (args.speed / 100)));
-
-      });
-  }
-
-  async setupFlowFanSpeed() {
-    this.log('Create the flow for the fan speed capability');
-    // Now setup the flow cards
-    this._flowFanSpeed
-      .registerRunListener(async (args, state) => {
-        this.log(`attempt to change fan speed: ${args.speed}`);
-        await this.setCapabilityValue('fan_speed', (args.fan_speed - 1));
-        await this.setCapabilityValue('manualSpeed', (args.fan_speed * 100));
-        await this.driver.setManualSpeed(args.device.deviceObject, args.device.devicepwd, (255 * (args.speed / 100)));
-
       });
   }
 
@@ -372,8 +358,8 @@ class VentoDevice extends Device {
     this._flowTimerMode = await this.homey.flow.getActionCard('timer_mode');
     this._flowTimerMode
       .registerRunListener(async (args, state) => {
-        this.log(`attempt to change timer mode: ${args.timerMode}`);
-        await this.setCapabilityValue('timerMode', args.timerMode);
+        args.device.log(`attempt to change timer mode: ${args.timerMode}`);
+        await args.device.setCapabilityValue('timerMode', args.timerMode);
         await this.driver.setTimerMode(args.device.deviceObject, args.device.devicepwd, args.timerMode);
       });
   }
